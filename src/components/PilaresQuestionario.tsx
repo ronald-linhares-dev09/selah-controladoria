@@ -4,7 +4,7 @@ import { PanelLeftClose, LogOut, Undo2 } from "lucide-react"
 import { Outlet } from "react-router-dom"
 import { NavLink } from "react-router-dom"
 import { Sidebar } from "./AppSidebar"
-import { StepperPilares }  from "../ux/StepperPilares"
+import { StepperPilares }  from "./ux/StepperPilares"
 import logo from '../assets/Videira (7).png'
 
 export const PilaresQuestionario = () => {

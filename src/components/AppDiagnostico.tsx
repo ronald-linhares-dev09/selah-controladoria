@@ -4,7 +4,7 @@ import { PanelLeftClose, LogOut, Menu } from "lucide-react"
 import { Outlet, useParams } from "react-router-dom"
 import { NavLink } from "react-router-dom"
 import { Sidebar } from "./AppSidebar"
-import { StepperIndicadores } from "../ux/StepperIndicadores"
+import { StepperIndicadores } from "./ux/StepperIndicadores"
 import logo from "../assets/Videira (7).png"
 
 export const AppDiagnostico = () => {

@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+## Selah
+Sistema de prestação e gestão de consultorias financeiras baseado em um diagnóstico empresarial fornecido por um questionário estratégico. Cada questionário é composto por 7 pilares, que representam áreas específicas de uma empresa, que possuem blocos de perguntas principais - essenciais para o diagnóstico e perguntas validações - auxiliam validar a pergunta principal. O diagnóstico é feito através de indicadores que analisam a maturidade de cada setor empresarial e o nível de conexões entre cada setor da empresa.
+O sistema também conta com um CRM, para que o consultor consiga gerenciar os contratos ativos, bem como verificar as receitas geradas e as projetadas para um dado período.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Stacks
+- **Front-End :** React + Vite + TypeScript - Tailwind CSS - Node (24.15.0)
+- **Deploy :** Vercel (frontend)
 
-Currently, two official plugins are available:
+## Funcionalidades 
+- PDF com diagnóstico empresarial baseado nos indicadores de maturidade e de conexões, com acréscimo da conclusão do consultor
+- Diagnóstico delimitado por uma Análise dos Indicadores identificando possíveis setores fragilizados e setores com bom desenvolvimento
+- Planilha Excel com perguntas e respostas de validação segregadas pelo bloco e pilar a que pertencem
+- Dashboards que informam : 
+   Receita projetada para 6 meses com bases no contratos ativos 
+   Categorização dos clientes 
+   Receita Gerada por cada Cliente
+- Cadastro e Pipeline de Clientes com categorização em :
+  Prospecção - apenas cadastro realizado
+  Em Negociação - cadastro realizado e reunião agendada
+  Diagnóstico - questionário respondido e contrato em aberto
+  Contratado - contrato fechado
+- Cadastro de Contratos e Pipeline de Contratos - informando o valor contratado e a validade do contrato
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como Rodar Localmente
+Copie `.env.example` para o `.env`e preencha :
 
-## React Compiler
+| Variável | Importância  | O que é |
+| -------- | --------- | ------- |
+| `VITE_API_URL` | essencial | URL do servidor na qual o backend com a API está hospedado |
+| `VITE_SUPABASE_URL` | essencial | URL utilizada para consultar o banco |
+| `VITE_SUPABASE_ANON` | essencial | Chave pública utilizada para iniciar a sessão no banco de dados via supabase-js |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Pré-Requisitos** : Node (24.15.0), Projeto Ativo no SUPABASE
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git clone https://github.com/ronald-linhares-dev09/selah-controladoria.git
+cd selah-controladoria
+cp .env.example .env
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Arquitetura
+````
+src/
+├── components/ # componentes e elementos de interface do app
+├── pages/      # páginas do app identificadas por função
+├── config/     # alocação das variáves de ambiente importadas do .env
+├── contexts/   # provider de autenticação contendo - login, logout e ouvinte do supabase-js
+├── core/       # corpo das requisições - com estrutura de Header e Tratamento de Erros - feitas ao banco
+├── lib/        # funções de ínicio de sessão com o banco, de autenticação e de obtenção do token
+├── schemas/    # interfaces TypeScript - de cada entidade do projeto - utilizadas nas requisições 
+├── services/   # requisições categorizadas por entidade - endpoint - método - formato do body, estruturadas com o core.ts
+└── utils/      # funções utilitárias de : cálculo de nota dos pilares e formatação/máscara de dados : CPF, Telefone, CEP e CNPJ
+````
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Decisões Técnicas
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+**Obtenção de token e Persistência de Sessões iniciadas com um ouvinte do supabase-js** Dessa forma, o token não é congelado eem estado de aplicação. Com o supabase-js, especificamente com um RefreshToken e um PersistSession no cabeçalho do auth de ínicio de sessão, uma vez autenticado, o usuário realiza cada requisição com um token válido, e sessões iniciadas são persistidas através do ouvinte, tornando o sistema fluido, seguro e sem logins desnecessários. ([ADR 0001](docs/adr/0001-refresh-token.md))
+
+**Padronização da estrutura de requisições em um arquivo core.ts** Nesse caso, a estrutura do Header e o tratamento de erros é feito em único local apenas, seguido de uma estrutura de services e schemas separados por entidade que vão compor as requisições. Essa nova estrutura garante fluidez e praticidade em caso de necessidade de refatoração na estrutura das requisições. ([ADR 0002](docs/adr/0002-camada-services.md))
+
+
+
+
+

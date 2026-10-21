@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { ButtonFilter } from "../../ui/button";
+import { ButtonFilter } from "../../components/ui/button";
 import { useEffect, useState } from "react";
 import { useMemo } from "react";
 import { ArrowRightLeft, DatabaseX } from "lucide-react";
