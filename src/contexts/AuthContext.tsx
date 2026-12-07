@@ -39,16 +39,17 @@ export function AuthProvider( {children} : {children : ReactNode}) {
             const { data : { subscription }} = supabase_cliente.auth.onAuthStateChange( (event, session : Session | null) => {
                 switch(event) {
                     case 'TOKEN_REFRESHED':
+                        console.log('Token renovado')
+                        break;
+                    case 'SIGNED_IN' :
                         if (session && session.user.email) {
                             setUser({email : session.user.email})
                             console.log('Token renovado')
                             break
                         }
                         break;
-                    case 'SIGNED_IN' :
-                        console.log('Usuário logado')
-                        break;
                     case 'SIGNED_OUT' :
+                        setUser(null)
                         console.log('Logout do usuário')
                         break;
                     case 'INITIAL_SESSION' :
