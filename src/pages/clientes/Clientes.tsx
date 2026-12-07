@@ -6,8 +6,9 @@ import { useNavigate } from "react-router-dom";
 import { formatarCEP } from "../../utils/mascaras";
 import {deletar_cliente, update_cliente, atualizar_status_cliente, lista_clientes } from "../../services/clientes";
 import type { ClienteUpdate } from "../../schemas/clientes";
+import type { Cliente } from "../../schemas/clientes";
 
-interface Cliente {
+interface FormClientUpdate {
     id : string
     nome : string
     cpf : string
@@ -19,7 +20,9 @@ interface Cliente {
     cep : string
     estado : string
     cidade : string
-    endereco : string
+    rua : string
+    numero : string
+    complemento : string
     status : string
 }
 
@@ -43,12 +46,11 @@ const badge : Record<string, string> = {
 const colorPattern = "bg-gray-600/20 text-gray-800"
 
 const Clientes = () => {
-
     const [dataClient, setDataClient] = useState<Cliente[]>([])
     const [filtroStatus, setFiltroStatus] = useState<string>("todos")
     const [busca, setBusca] = useState("")
     const [modal, setModal] = useState(false)
-    const [clienteEdit, setClienteEdit] = useState<Cliente | null>(null)
+    const [clienteEdit, setClienteEdit] = useState<FormClientUpdate | null>(null)
     const [buscaCEP, setBuscaCEP] = useState(false)
     const [sucess, setSucess] = useState<"ok" | "fail" | null>(null)
     const focus = useRef<HTMLInputElement>(null)
@@ -116,7 +118,23 @@ const Clientes = () => {
     }
 
     const handleEdit = (cliente : Cliente) => {
-        setClienteEdit(cliente)
+        setClienteEdit({
+            id : cliente.id,
+            nome : cliente.nome,
+            cpf : cliente.cpf,
+            telefone : cliente.telefone,
+            email : cliente.email,
+            empresa : cliente.empresa,
+            segmento : cliente.segmento,
+            cnpj : cliente.cnpj,
+            cep : cliente.cep,
+            estado : cliente.estado,
+            cidade : cliente.cidade,
+            rua : cliente.endereco.split(" - ")[0],
+            numero : cliente.endereco.split(" - ")[1],
+            complemento : cliente.endereco.split(" - ")[2],
+            status : cliente.status,
+        })
         setModal(true)
     }
 
@@ -128,7 +146,7 @@ const Clientes = () => {
     const handleSave = async() => {
         if (!clienteEdit) return;
 
-        const endereco = `${clienteEdit?.endereco.split(" - ")[0] ?? ""} - ${clienteEdit?.endereco.split(" - ")[1] ?? ""} - ${clienteEdit?.endereco.split(" - ")[2] ?? ""}`
+        const endereco = `${clienteEdit?.rua ?? ""} - ${clienteEdit?.numero ?? ""} - ${clienteEdit?.complemento ?? ""}`
 
         const payload = {
                 nome : clienteEdit.nome,
@@ -168,7 +186,7 @@ const Clientes = () => {
                 throw new Error('CEP não encontrado')
             }
     
-            setClienteEdit((prev => prev ? ({...prev, cep : data_CEP.cep, cidade : data_CEP.localidade, estado : data_CEP.estado, endereco : `${data_CEP.logradouro} -  - `,}): prev))
+            setClienteEdit((prev => prev ? ({...prev, cep : data_CEP.cep, cidade : data_CEP.localidade, estado : data_CEP.estado, rua : data_CEP.logradouro,}): prev))
     
         }
     
@@ -191,12 +209,11 @@ const Clientes = () => {
                     setSucess("fail")
                     toast.error(erro instanceof Error ? erro.message : "CEP não encontrado")
                     console.error(erro)
-    
                 } finally {
                     setBuscaCEP(false)
                 }
             }  else {
-                setClienteEdit((prev => prev ? ({...prev, cidade : "", estado : "", endereco : ""}) : prev));
+                setClienteEdit((prev => prev ? ({...prev, cidade : "", estado : "", rua : "", numero : "", complemento : ""}) : prev));
             
                 setSucess(null)
             }
@@ -204,7 +221,7 @@ const Clientes = () => {
 
    
     return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full border-b-2 border-b-gray-300">
 
       <div className="px-10 pt-10 pb-7">
         <p className="font-bold uppercase text-gray-500 font-serif tracking-widest text-[10px]">Controladoria Estratégica</p>
@@ -437,7 +454,7 @@ const Clientes = () => {
                                 </div>
 
                                 <div className="flex flex-col gap-1 basis-11/12">
-                                <label className="text-[10px] text-gray-950 font-medium tracking-wide uppercase" htmlFor="telefone">Email</label>
+                                <label className="text-[10px] text-gray-950 font-medium tracking-wide uppercase" htmlFor="email">Email</label>
                                     <input className="rounded-lg text-[12px] bg-gray-100 border border-gray-950 px-3 py-2 text-gray-700
                                 placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" type="text" placeholder="nome@email.com" id="email" value={clienteEdit?.email ?? ""}  onChange={(e) => setClienteEdit(prev => prev ?({ ...prev, email : e.target.value}) : prev)}></input>
                                 </div>
@@ -471,8 +488,8 @@ const Clientes = () => {
                          </div>
         
                          <div className="flex flex-col gap-1">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Segmento da Empresa</label>
-                            <input type="text" placeholder="Varejo" id="cnpj" className="bg-gray-100 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="segmento">Segmento da Empresa</label>
+                            <input type="text" placeholder="Varejo" id="segmento" className="bg-gray-100 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
                             placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.segmento ?? ""} onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, segmento : e.target.value}) : prev)}></input>
                          </div>
                         </div>
@@ -488,9 +505,9 @@ const Clientes = () => {
                         <div className="flex flex-col gap-4 w-full max-w-sm">
 
                             <div className="flex flex-col gap-1 relative">
-                                <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">CEP</label>
+                                <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cep">CEP</label>
                                 <input readOnly={buscaCEP} type="text" placeholder="87200-242" id="cep" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
-                                placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.cep ?? ""}   onChange={handleChangeCEP}></input>
+                                placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.cep ?? ""}  onChange={handleChangeCEP}></input>
                                 <p className={`absolute text-xs opacity-0 transition-opacity top-1/2 right-2
                                      ${sucess === "ok" ? "text-emerald-500 opacity-100" : sucess === "fail" ? "text-red-600 opacity-100" : ""}`}>
                                      {sucess === "ok" ?"✓" : sucess === "fail" ? "✕" : ""}
@@ -500,13 +517,13 @@ const Clientes = () => {
                             <div className="flex gap-4">
 
                                 <div className="flex flex-col gap-1 basis-11/12">
-                                   <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Cidade</label>
+                                   <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cidade">Cidade</label>
                                    <input type="text" placeholder="Cianorte" id="cidade" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
                                     placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.cidade ?? ""}  onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, cidade : e.target.value}) : prev)}></input>
                                 </div>
 
                                 <div className="flex flex-col gap-1 basis-1/12">
-                                    <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Estado</label>
+                                    <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="estado">Estado</label>
                                     <input type="text" placeholder="Paraná" id="estado" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
                                     placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.estado ?? ""}   onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, estado : e.target.value}) : prev)}></input>
                                 </div>
@@ -515,22 +532,22 @@ const Clientes = () => {
                             <div className="flex gap-4">
         
                                 <div className="flex flex-col gap-1 basis-11/12">
-                                    <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Rua</label>
-                                    <input type="text" placeholder="Rua Álvares " id="rua" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
-                                    placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.endereco.split(" - ")[0] ?? ""} onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, endereco : e.target.value}) : prev)}></input>
+                                    <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="rua">Rua</label>
+                                    <input type="text" placeholder="Rua Álvares" id="rua" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
+                                    placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.rua ?? ""} onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, rua : e.target.value}) : prev)}></input>
                                 </div>
         
                                 <div className="flex flex-col gap-1 basis-1/12">
-                                    <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Número</label>
-                                    <input ref={focus} type="text" placeholder="750" id="numero" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
-                                    placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.endereco.split(" - ")[1] ?? ""} onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, endereco : e.target.value}) : prev)}></input>
+                                    <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="number">Número</label>
+                                    <input ref={focus} type="text" placeholder="750" id="number" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
+                                    placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.numero ?? ""} onChange={(e) => setClienteEdit(prev => prev ? ({ ...prev, numero : e.target.value}) : prev)}></input>
                                 </div>
                             </div>
     
                             <div className="flex flex-col gap-1">
-                                <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Complemento</label>
+                                <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="complemento">Complemento</label>
                                 <input type="text" placeholder="Apartamento 30" id="complemento" className="bg-stone-200/30 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
-                                placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.endereco.split(" - ")[2] ?? ""} onChange={(e) => setClienteEdit(prev => prev ?({ ...prev, endereco : e.target.value}) : prev)}></input>
+                                placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={clienteEdit?.complemento ?? ""} onChange={(e) => setClienteEdit(prev => prev ?({ ...prev, complemento : e.target.value}) : prev)}></input>
                             </div>
                         </div>
                     </div>

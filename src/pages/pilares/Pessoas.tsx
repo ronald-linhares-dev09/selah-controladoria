@@ -181,7 +181,6 @@ type CodigoGestao = keyof typeof validacao_perguntas
 const codigos = Object.keys(validacao_perguntas) as CodigoGestao[]
 
 const People = () => {
-    
     const { empresa, cliente_id } = useParams()
 
     const [respostas, setRespostas] = useState<Respostas[]>(() => {
@@ -234,7 +233,6 @@ const People = () => {
         
     
     const handleSubmit = async() => {
-    
             if (!resposta_atual) {
              toast.error("Responda a Pergunta Principal")
             return

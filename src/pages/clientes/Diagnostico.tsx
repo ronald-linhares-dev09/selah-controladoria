@@ -244,8 +244,7 @@ const Diagnostico = () => {
         setButtonExcel(true)
 
         try {
-            const response_excel = await obter_planilha(cliente_id ?? "", JSON.parse(data_validacao) as DadosValidacao)
-            
+            const response_excel = await obter_planilha(cliente_id ?? "", { empresa : empresa ?? "", validacao : JSON.parse(data_validacao)})
             console.log("Planilha gerada com Sucesso")
             const data = await response_excel.blob()
             const url = window.URL.createObjectURL(data)
@@ -283,7 +282,7 @@ const Diagnostico = () => {
     return (
      <main>
 
-      <div className="flex justify-start items-center gap-6 w-full px-10 bg-white py-2 border-b-2 border-b-gray-300  ">
+      <div className="flex justify-start items-center gap-6 w-full px-10 bg-white py-2 border-b-2 border-b-gray-300">
        {secoes.map((secao) => (
         <ButtonFilter ref={secao.id} key={secao.id} onClick={() => setFiltro(secao.id)} type="button">
             {secao.nome}

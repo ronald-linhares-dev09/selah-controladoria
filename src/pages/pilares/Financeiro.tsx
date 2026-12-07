@@ -182,7 +182,6 @@ type codigoFinanceiro = keyof typeof validacao_perguntas
 const codigos = Object.keys(validacao_perguntas) as codigoFinanceiro[]
 
 const Financeiro = () => {
-
     const { empresa, cliente_id } = useParams()
 
     const [respostas, setRespostas] = useState<Respostas[]>(() => {
@@ -252,7 +251,6 @@ const Financeiro = () => {
         const dadosAtuais = JSON.parse(localStorage.getItem(`Questionario${empresa}`) ?? 
          JSON.stringify({ pilaresLiberados : [1,2], respostas : {}}))
         
-
         dadosAtuais.respostas[2] = {
             nota : nota,
         }

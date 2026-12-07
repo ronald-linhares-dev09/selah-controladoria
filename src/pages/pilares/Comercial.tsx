@@ -180,9 +180,7 @@ type Codigos = keyof typeof validacao_perguntas
 
 const codigos = Object.keys(validacao_perguntas) as Codigos[]
 
-
 const Comercial = () => {
-
     const { empresa, cliente_id } = useParams()
 
     const [respostas, setRespostas] = useState<Respostas[]>(() => {
@@ -239,8 +237,6 @@ const Comercial = () => {
             return
         }
 
-        console.log(localStorage.getItem(`Questionário Selah${empresa}`))
-
         const nota = perguntas[0].perguntas.reduce((acc, p) => {
             const resposta_Bloco = respostas.find((resp) => resp.code === p.codigo)
             if (!resposta_Bloco) return acc;
@@ -261,8 +257,6 @@ const Comercial = () => {
         localStorage.setItem(`Questionario${empresa}`, JSON.stringify(dadosAtuais))
 
         navigate(`/clientes/form/${cliente_id}/${empresa}/operacoes`)
-
-
     }
 
     return (

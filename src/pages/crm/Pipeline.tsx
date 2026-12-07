@@ -6,7 +6,6 @@ import type { Cliente } from "../../schemas/clientes"
 import type { Contrato } from "../../schemas/contratos"
 import { criar_contrato, deletar_contrato, obter_contrato } from "../../services/contratos"
 
-
 const iniciais = (nome : string) =>{
     return nome.split(" ").slice(0,2).map(n => n[0]).join("")
 }
@@ -37,8 +36,7 @@ const Pipeline = () => {
             const data = await lista_clientes()
             setDadosCliente(data)
             try {
-                const contratos = await obter_contrato()
-                    
+                const contratos = await obter_contrato() 
                 setDadosContrato(contratos)
                     
             } catch (erro) {
@@ -50,6 +48,16 @@ const Pipeline = () => {
     }
 
     useEffect( () => { data_client() },[])
+
+    const update_status_cliente = async (status : string, cliente_id : string) => {
+        await atualizar_status_cliente(cliente_id, status)
+        setClienteSelect((prev) => prev ? ({           
+            ...prev,
+            status : status            
+        }): prev)
+        await data_client()
+        console.log("Status atualizado com sucesso")
+    }
 
 
     const clientes_filtrados = dadosCliente.filter(c => 
@@ -97,53 +105,37 @@ const Pipeline = () => {
     const deleteContrato = async(cliente_id : string ) => {
         try {
             await deletar_contrato(cliente_id)
-
+            await update_status_cliente("diagnostico", cliente_id)
+            data_client()
             toast.success("Contrato deletado com sucesso")
-            try {
-                await atualizar_status_cliente(cliente_id,'diagnostico')
-                console.log("Status atualizado com sucesso")
-                
-            } catch (erro) {
-                console.log(erro instanceof Error ? erro.message : "Erro ao atualizar status do cliente")
-            }
-            await data_client()
         } catch (erro) {
             console.log(erro instanceof Error ? erro.message : "Erro ao deletar contrato")
             toast.error("Contrato não deletado")
         }
     }
 
-    const fecharContrato = async() => {
-
-        setClienteSelect((prev) => prev ? ({           
-                ...prev,
-                status : "contratado"            
-        }): prev)
-
+    const fecharContrato = async(cliente_id : string) => {
         const contrato_fechado : Contrato = {
             "cliente_id": clienteSelect?.id ?? "",
             "valor_mensal": contrato?.valor_mensal ?? "",
             "forma_pagamento": contrato?.forma_pagamento ?? "",
             "tempo_contrato": contrato?.tempo_contrato ?? "",
         }
+
         try {
             await criar_contrato(contrato_fechado)
             toast.success("Contrato criado")
-            try {
-                console.log("Status atualizado")
-            } catch (erro) {
-                console.log(erro)
-            }
+            await update_status_cliente("contratado", cliente_id)
             fecharmodal()
             await data_client()         
         } catch (erro) {
             console.log(erro)
             toast.error(erro instanceof Error ? erro.message : "Erro interno no sistema")
-        }    
+        }
     }
 
     return(
-        <div className="flex flex-col w-full">
+        <div className="flex flex-col w-full border-b-2 border-b-gray-300">
 
             <div className="flex flex-col items-start justify-center px-10 pt-10 pb-7 gap-1">
                 <p className="font-bold uppercase text-gray-500 font-serif tracking-widest text-[10px]">Área Financeira</p>
@@ -297,7 +289,7 @@ const Pipeline = () => {
 
                         <div className="flex gap-2 mt-6 mb-3">
                             <button className="basis-1/3 border rounded-lg text-sm bg-stone-100/50 hover:bg-stone-100/80 transition-colors font-sans "  onClick={fecharmodal}>Cancelar</button>
-                            <button onClick={fecharContrato} className=" basis-2/3 py-2 font-semibold border rounded-lg text-white hover:bg-emerald-500 text-sm font-sans bg-emerald-400 transition-colors">Salvar Dados</button>
+                            <button onClick={() => fecharContrato(clienteSelect?.id ?? "")} className=" basis-2/3 py-2 font-semibold border rounded-lg text-white hover:bg-emerald-500 text-sm font-sans bg-emerald-400 transition-colors">Salvar Dados</button>
                          </div>
 
                         </div>
@@ -308,8 +300,6 @@ const Pipeline = () => {
                 </div>
             )}
 
-
-            
          </section>
         </div>
     )

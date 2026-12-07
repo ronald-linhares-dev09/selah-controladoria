@@ -6,7 +6,6 @@ import { obter_contrato } from "../../services/contratos"
 import type { Cliente } from "../../schemas/clientes"
 import type { ContratoRead } from "../../schemas/contratos"
 
-
 const coresMeses : Record<string, string> = {
     "Jan": "#3b82f6",  // azul
     "Fev": "#8b5cf6",  // violeta
@@ -21,7 +20,6 @@ const coresMeses : Record<string, string> = {
     "Nov": "#6366f1",  // índigo
     "Dez": "#a855f7",  // púrpura
 }
-
 
 const Dashboards = () => {
 
@@ -200,7 +198,7 @@ const Dashboards = () => {
     },[cliente_fechados])
 
     return(
-     <div className="flex flex-col w-full">
+     <div className="flex flex-col w-full border-b-2 border-b-gray-300">
 
         <div className="flex flex-col items-start px-10 pt-10 pb-7 justify-center gap-1">
                 <p className="font-bold uppercase text-gray-500 font-serif tracking-widest text-[10px]">Área Financeira</p>

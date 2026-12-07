@@ -65,7 +65,7 @@ const Contratos = () => {
      clientes_contratos.filter(c => c.nome?.toLowerCase().includes(search.toLocaleLowerCase()))
 
     return(
-        <div className="flex flex-col w-full ">
+        <div className="flex flex-col w-full border-b-2 border-b-gray-300">
 
             <div className="flex flex-col items-start px-10 pt-10 pb-7 justify-center">
                 <p className="font-bold uppercase text-gray-500 font-serif tracking-widest text-[10px]">Área Financeira</p>

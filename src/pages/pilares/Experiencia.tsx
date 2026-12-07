@@ -177,11 +177,9 @@ const validacao_perguntas = {
 };
 
 type CodigoGestao = keyof typeof validacao_perguntas
-
 const codigos = Object.keys(validacao_perguntas) as CodigoGestao[]
 
 const Experiencia = () => {
-   
     const { empresa, cliente_id } = useParams()
 
     const [respostas, setRespostas] = useState<Respostas[]>(() => {
@@ -231,7 +229,6 @@ const Experiencia = () => {
     }
 
     const handleSubmit = async() => {
-
         if (!resposta_atual) {
             toast.error("Responda a Pergunta Principal")
             return
@@ -242,7 +239,6 @@ const Experiencia = () => {
                     if (!resposta_Bloco) return acc
                     return acc + CalcularNota(bloco.peso, resposta_Bloco.resposta)
         },0)
-        
 
         const dadosAtuais = JSON.parse(localStorage.getItem(`Questionario${empresa}`)
           ?? JSON.stringify({ pilaresLiberados : [1,2,3,4,5,6], respostas : {}}))
@@ -256,12 +252,9 @@ const Experiencia = () => {
           ...new Set([...dadosAtuais.pilaresLiberados, 7]) 
         ]
         
-        
         localStorage.setItem(`Questionario${empresa}`, JSON.stringify(dadosAtuais))
 
         navigate(`/clientes/form/${cliente_id}/${empresa}/tecnologia`)
-
-
     }
 
     return (

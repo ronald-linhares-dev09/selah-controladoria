@@ -182,7 +182,7 @@ const codigos = Object.keys(validacao_perguntas) as CodigoGestao[]
 
 const Tech = () => {
     const navigate = useNavigate()
-    const { empresa } = useParams()
+    const { empresa, cliente_id } = useParams()
 
     const [respostas, setRespostas] = useState<Respostas[]>(() => {
         const data = JSON.parse(localStorage.getItem(`Questionário principal${empresa}`) ?? "[]")
@@ -265,13 +265,11 @@ const Tech = () => {
         }
 
         localStorage.setItem(`Questionario${empresa}`, JSON.stringify(dadosAtuais))
-        const cliente_id = localStorage.getItem(`Cliente_id${empresa}`)
 
         try {
-            await criar_questionario({ cliente_id : cliente_id ,empresa : empresa, notas : dadosAtuais.respostas} as Questionario)
+            await criar_questionario({ cliente_id : cliente_id, empresa : empresa, notas : dadosAtuais.respostas} as Questionario)
 
             toast.success("Dados Salvos e Enviados com sucesso")
-            localStorage.removeItem(`Cliente_id${empresa}`)
             try {
                 await atualizar_status_cliente(cliente_id ?? "", 'diagnostico')
                 

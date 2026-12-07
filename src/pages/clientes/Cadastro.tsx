@@ -6,7 +6,6 @@ import { formatarCEP } from "../../utils/mascaras"
 import { criar_cliente } from "../../services/clientes"
 import type { Cliente } from "../../schemas/clientes"
 
-
 const Cadastro = () => {
    const [nome, setNome] = useState("")
    const [telefone, setTelefone] = useState("")
@@ -121,11 +120,8 @@ const Cadastro = () => {
         }
     }
 
-
-   
-  
     return (
-        <div className="flex flex-col w-full">
+        <div className="flex flex-col w-full border-b-2 border-b-gray-300">
 
             <div className="px-10 pt-10 pb-7">
                 <p className="font-bold uppercase text-gray-500 font-serif tracking-widest text-[10px]">Controladoria Estratégica</p>
@@ -164,7 +160,7 @@ const Cadastro = () => {
                     </div>
 
                     <div className="flex flex-col gap-1 w-full">
-                     <label className="text-[10px] text-gray-950 font-medium tracking-wide uppercase" htmlFor="telefone">Email</label>
+                     <label className="text-[10px] text-gray-950 font-medium tracking-wide uppercase" htmlFor="email">Email</label>
                      <input className="rounded-lg text-[12px] bg-white border border-gray-950 px-3 py-2 text-gray-700
                       placeholder-gray-600/30 focus:outline-none focus:border-emerald-400" value={email} type="text" placeholder="nome@email.com" id="email"  onChange={(e) => setEmail(e.target.value)}></input>
                     </div>
@@ -196,8 +192,8 @@ const Cadastro = () => {
                      </div>
 
                      <div className="flex flex-col gap-1 w-full">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Segmento da Empresa</label>
-                            <input type="text" placeholder="Varejo" id="cnpj" className="bg-white border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="segmento">Segmento da Empresa</label>
+                            <input type="text" placeholder="Varejo" id="segmento" className="bg-white border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-950
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={segmento} onChange={(e) => setSegmento(e.target.value)}></input>
                      </div>
                     </div>
@@ -211,7 +207,7 @@ const Cadastro = () => {
 
                 <div className="flex flex-col gap-4 mb-4 w-full max-w-3xl">
                         <div className="flex flex-col gap-1 w-full max-w-fit relative">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">CEP</label>
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cep">CEP</label>
                             <input maxLength={8} readOnly={buscaCEP} type="text" placeholder="87200-242" id="cep" className="bg-white border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={cep}
                               onChange={handleChangeCEP}>
@@ -224,13 +220,13 @@ const Cadastro = () => {
 
                     <div className="flex gap-4">
                         <div className="flex flex-col gap-1 basis-11/12">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Cidade</label>
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cidade">Cidade</label>
                             <input type="text" placeholder="Cianorte" id="cidade" className="bg-gray-100/50 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={cidade} onChange={(e) => setCidade(e.target.value)}></input>
                         </div>
 
                         <div className="flex flex-col gap-1 basis-1/12">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Estado</label>
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="estado">Estado</label>
                             <input type="text" placeholder="Paraná" id="estado" className="bg-gray-100/50 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={estado} onChange={(e) => setEstado(e.target.value)}></input>
                         </div>
@@ -238,20 +234,20 @@ const Cadastro = () => {
 
                     <div className="flex gap-4">
                         <div className="flex flex-col gap-1 basis-11/12">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Rua</label>
-                            <input type="text" placeholder="Rua Álvares " id="rua" className="bg-gray-100/50 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="rua">Rua</label>
+                            <input type="text" placeholder="Rua Álvares" id="rua" className="bg-gray-100/50 border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={rua} onChange={(e) => setRua(e.target.value)}></input>
                         </div>
 
                         <div className="flex flex-col gap-1 basis-1/12">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="cnpj">Número</label>
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase" htmlFor="numero">Número</label>
                             <input ref={focus} type="text" placeholder="750" id="numero" className="bg-white border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={numero} onChange={(e) => setNumero(e.target.value)}></input>
                         </div>
                     </div>
 
                     <div className="flex flex-col gap-1 w-full">
-                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase flex gap-1 items-center" htmlFor="cnpj">Complemento<span className="text-[6px]  text-gray-700">(opcional)</span></label>
+                            <label className="text-[10px] text-gray-950 font-medium tracking-widest uppercase flex gap-1 items-center" htmlFor="complemento">Complemento<span className="text-[6px]  text-gray-700">(opcional)</span></label>
                             <input type="text" placeholder="Apartamento 30" id="complemento" className="bg-white border border-gray-950 rounded-lg px-3 py-2 text-[12px] text-gray-700
                              placeholder-gray-600/3 focus:outline-none focus:border-emerald-400" value={complemento} onChange={(e) => setComplemento(e.target.value)}></input>
                     </div>

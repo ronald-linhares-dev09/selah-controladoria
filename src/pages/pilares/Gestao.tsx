@@ -172,7 +172,6 @@ const Gestao = () => {
         return dados["Gestão Estratégica"] ?? {}
     })
 
-
     const handleAvançar = () => {
             if (!resposta_atual) {
                 toast.error("Responda a pergunta principal")

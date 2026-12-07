@@ -258,7 +258,6 @@ const Operacoes = () => {
         localStorage.setItem(`Questionario${empresa}`, JSON.stringify(dadosAtuais))
 
         navigate(`/clientes/form/${cliente_id}/${empresa}/pessoas`)
-
     }
 
     return (
