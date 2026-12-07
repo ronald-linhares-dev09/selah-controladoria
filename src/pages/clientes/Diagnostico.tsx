@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { DatabaseX, File, Sheet } from "lucide-react";
 import { ButtonFilter, ButtonDark, ButtonLight } from "../../components/ui/button";
 import { obter_questionario, atualizar_conclusao, obter_pdf, obter_planilha } from "../../services/questionarios";
-import type { DadosIndicadores, DadosValidacao } from "../../schemas/questionarios";
+import type { DadosIndicadores} from "../../schemas/questionarios";
 
 type Notas = Record<string, {nota : number}>
 
