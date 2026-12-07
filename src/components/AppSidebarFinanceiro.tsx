@@ -1,8 +1,6 @@
 import { NavLink } from "react-router-dom"
 import logo from "../assets/Videira (9).png"
-import { useAuth } from "../contexts/AuthContext"
 import { Timeline, ChartLine, UserPen} from "lucide-react"
-
 
 interface SidebarProps {
     collapsed : boolean
@@ -10,9 +8,6 @@ interface SidebarProps {
 }
 
 export const SidebarFinanceiro = ({ collapsed = false} : SidebarProps) => {
-
-    const { user } = useAuth()
-
     return (
         <div className={`flex flex-col border-r pl-4 pr-2 border-gray-900 transition-all duration-300 ${
             collapsed ? "w-16": "w-56"
@@ -33,7 +28,7 @@ export const SidebarFinanceiro = ({ collapsed = false} : SidebarProps) => {
         )}
 
         {!collapsed && (
-            <p className="text-white font-sans text-sm text-left mt-3 ml-2">Bem Vindo, {user?.nome}!</p>
+            <p className="text-white font-sans text-sm text-left mt-3 ml-2">Bem Vindo, Ronaldo!</p>
         )}
 
         { collapsed ? (

@@ -1,5 +1,4 @@
 import { NavLink, useParams, useLocation } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
 import logo from "../assets/Videira (9).png"
 import { Database,UserSearch, Waypoints } from "lucide-react"
 import { useEffect, useState } from "react";
@@ -19,7 +18,6 @@ interface DadosQuestionario {
 }
 
 export const Sidebar = ({ collapsed = false} : SidebarProps) => {
-    const { user } = useAuth()
     const { empresa } = useParams()
     const [ pilares, setPilares] = useState<number[]>([])
     const { pathname } = useLocation()
