@@ -10,7 +10,6 @@ interface SidebarProps {
 }
 
 interface DadosQuestionario {
-
     pilaresLiberados : number[]
     respostas : {
         [pilar : number] : {
@@ -20,7 +19,6 @@ interface DadosQuestionario {
 }
 
 export const Sidebar = ({ collapsed = false} : SidebarProps) => {
-
     const { user } = useAuth()
     const { empresa } = useParams()
     const [ pilares, setPilares] = useState<number[]>([])
@@ -62,7 +60,7 @@ export const Sidebar = ({ collapsed = false} : SidebarProps) => {
         }
 
         {!collapsed && (
-             <p className="text-white font-sans text-sm text-left ml-2 mt-3">Bem Vindo, {user?.nome}!</p>
+             <p className="text-white font-sans text-sm text-left ml-2 mt-3">Bem Vindo, Ronaldo!</p>
         )}
 
         { collapsed ? ( 

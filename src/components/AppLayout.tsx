@@ -4,13 +4,27 @@ import { useAuth } from "../contexts/AuthContext";
 import { LogOut, PanelLeftClose, Menu } from "lucide-react";
 import { useState } from "react";
 import logo from '../assets/Videira (7).png'
+import { toast } from "sonner";
 
 
 export const AppLayout = () => {
 
     const { logout } = useAuth()
     const [collapsed, setCollapsed] = useState(false)
+    const [buttonLogout, setButtonLogout] = useState(false)
     const handleToggle = () => setCollapsed(prev => !prev)
+
+    const handleLogout = async() => {
+      setButtonLogout(true)
+      try {
+         await logout()
+      } catch (erro) {
+         console.error(erro)
+         toast.error("Erro ao encerrar a sessão")
+      } finally {
+         setButtonLogout(false)
+      }
+    }
      
     return (
      <div className="flex h-screen bg-gray-950 ">
@@ -32,7 +46,8 @@ export const AppLayout = () => {
             </NavLink>
 
             <button
-                  onClick={logout}
+                  onClick={() => handleLogout()}
+                  disabled={buttonLogout}
                   className="px-3 py-1 text-sm text-gray-300 hover:text-white rounded-lg border border-gray-300/50 transition-colors text-left flex gap-2 items-center" >
                     <LogOut className="h-4 w-4"></LogOut>
                     <p>Sair</p>

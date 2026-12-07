@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext"
 import logo from "../assets/Videira (7).png"
 import { LogIn } from "lucide-react"
 import { toast } from "sonner"
+import { useNavigate } from "react-router-dom"
 
 
 const Login = () => {
@@ -10,6 +11,7 @@ const Login = () => {
  const [senha, setSenha] = useState("")
  const [loading, setLoading] = useState(false)
  const { login } = useAuth()
+ const navigate = useNavigate()
  
  const handleSubmit = async (e : React.FormEvent<HTMLFormElement>) => {
 
@@ -19,6 +21,7 @@ const Login = () => {
     setLoading(true)
     try {
         await login(email, senha)
+        navigate("/menu")
     } catch(erro) {
         toast.error("Credenciais Inválidas")
     } finally {

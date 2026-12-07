@@ -1,12 +1,11 @@
 import { createContext, useEffect, useState, useContext } from "react";
 import type { ReactNode } from "react";
-import { API_URL } from "../config/api";
 import { useNavigate } from "react-router-dom";
-import { auth_login, auth_logout, obter_token, supabase_cliente } from "../lib/supabase";
+import { auth_login, auth_logout, supabase_cliente } from "../lib/supabase";
 import { toast } from "sonner";
+import type { Session } from "@supabase/supabase-js";
 
 interface AuthUser {
-    nome : string;
     email : string;
 }
 
@@ -25,30 +24,9 @@ export function AuthProvider( {children} : {children : ReactNode}) {
 
     const navigate = useNavigate()
 
-    const fetchPlano = async () => {
-        const token = await obter_token()
-        const response = await fetch(`${API_URL}/dados_user`, {
-                method:"GET",        
-                headers:{
-                         "Authorization" : `Bearer ${token}`
-                        }
-        })
-
-        if (!response.ok) {
-            const data = await response.json()
-            throw new Error(data?.detail ?? "Erro ao buscas dados do usuário")
-        } 
-
-        const data = await response.json()
-        setUser({nome : data.nome, email : data.email})
-    }
-
-
     const login = async (email : string, senha : string) => {
         try {
             await auth_login(email, senha)
-            await fetchPlano()
-            navigate("/menu")
 
         } catch (erro) {
             console.error(erro)
@@ -56,13 +34,16 @@ export function AuthProvider( {children} : {children : ReactNode}) {
         }
     };
 
-
     useEffect(() => {
         try {
-            const { data : { subscription }} = supabase_cliente.auth.onAuthStateChange(async (event) => {
+            const { data : { subscription }} = supabase_cliente.auth.onAuthStateChange( (event, session : Session | null) => {
                 switch(event) {
                     case 'TOKEN_REFRESHED':
-                        console.log('Token renovado')
+                        if (session && session.user.email) {
+                            setUser({email : session.user.email})
+                            console.log('Token renovado')
+                            break
+                        }
                         break;
                     case 'SIGNED_IN' :
                         console.log('Usuário logado')
@@ -71,9 +52,13 @@ export function AuthProvider( {children} : {children : ReactNode}) {
                         console.log('Logout do usuário')
                         break;
                     case 'INITIAL_SESSION' :
-                        console.log('Sessão recuperada')
-                        await fetchPlano()
-                        navigate("/menu")
+                        setLoading(false)
+                        if (session && session.user.email) {
+                            setUser({email : session.user.email})
+                            console.log('Sessão recuperada')
+                            break
+                        }
+                        console.log('Não há sessão armazenada')
                         break
                 }
             })
@@ -93,7 +78,6 @@ export function AuthProvider( {children} : {children : ReactNode}) {
         setUser(null)
         navigate("/login")
     }
-
 
     return (
         <AuthContext.Provider value={{login, logout, user, loading}}>
